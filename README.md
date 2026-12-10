@@ -7,9 +7,37 @@ Incluye un dashboard web para el administrador.
 | Carpeta | Qué es | Tecnología |
 |---|---|---|
 | `ssoma-backend/` | API REST + dashboard web (`/admin`) | Node.js 20+, Express, Prisma, MySQL 8 |
-| `ssoma-android/` | App móvil | Kotlin, Jetpack Compose, Retrofit |
+| `ssoma-android/` | App móvil | Kotlin, Jetpack Compose, Retrofit, Google Maps, CameraX + ML Kit (QR) |
+| `docs/capturas/` | Capturas de la app y del panel | — |
 
 Versión publicada: https://ssoma-api-production.up.railway.app (dashboard en `/admin`).
+
+## Capturas
+
+### App móvil
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/capturas/app-bienvenida.png" width="200" alt="Pantalla de bienvenida"><br><sub>Bienvenida</sub></td>
+    <td align="center"><img src="docs/capturas/app-ingreso.png" width="200" alt="Inicio de sesión"><br><sub>Inicio de sesión</sub></td>
+    <td align="center"><img src="docs/capturas/app-menu-clima.png" width="200" alt="Menú principal con el clima de la obra"><br><sub>Menú con el clima de la obra</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/capturas/app-control-epp.png" width="200" alt="Checklist de EPP"><br><sub>Control de EPP</sub></td>
+    <td align="center"><img src="docs/capturas/app-reporte-incidente.png" width="200" alt="Reporte de incidentes"><br><sub>Reporte de incidentes</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+### Panel web del administrador
+
+| Inicio con el clima de la obra | Detalle de un incidente con su clima |
+|---|---|
+| ![Panel: inicio con indicadores y clima](docs/capturas/panel-inicio-clima.png) | ![Panel: detalle de incidente con el clima del momento](docs/capturas/panel-incidente-clima.png) |
+
+![Panel: pantalla de ingreso](docs/capturas/panel-ingreso.png)
+
+> Los datos del panel en las capturas son de ejemplo.
 
 ---
 
@@ -71,7 +99,11 @@ Requisitos: **Android Studio** (JDK 17 incluido) y un celular con Android 7.0+.
 - Mapa con zonas de riesgo y zonas seguras.
 - Notificaciones (campanita + avisos con sonido en el celular).
 - **Modo sin conexión**: los reportes se guardan en el celular y se envían solos al volver la señal, sin duplicarse.
-- Dashboard web: resumen, gráficos, reportes, trabajadores (con QR), usuarios y reporte mensual en PDF.
+- **Clima de la obra** (Open-Meteo, gratis y sin clave): temperatura, viento, lluvia, UV y pronóstico por hora,
+  con **alertas de seguridad** automáticas (viento fuerte → suspender trabajos en altura, lluvia → revisar
+  zanjas, UV alto, calor, tormenta). Cada incidente guarda además el clima de la hora en que ocurrió.
+- **Configuración**: modo oscuro, idioma español / inglés, notificaciones con o sin sonido y confirmar al salir.
+- Dashboard web: resumen, gráficos, clima de la obra, reportes, trabajadores (con QR), usuarios y reporte mensual en PDF.
 
 ## Seguridad
 
