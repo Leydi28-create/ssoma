@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  ADMIN
+  JEFE_SEGURIDAD
+  SUPERVISOR
+  CAMPO
+}
+
+enum TipoInspeccion {
+  ZANJA
+  ESPACIO_CONFINADO
+  EPP
+  VEHICULAR
+}
+
+enum EstadoReporte {
+  EN_REVISION
+  APROBADO
+}
+
+enum TipoZona {
+  RIESGO
+  SEGURA
+}
+
+enum TipoIncidente {
+  ACCIDENTE
+  CASI_ACCIDENTE
+}
+
+enum Gravedad {
+  LEVE
+  MODERADO
+  SEVERO
+}
+
+model Usuario {
+  id          Int          @id @default(autoincrement())
+  nombre      String       @db.VarChar(120)
+  email       String       @unique @db.VarChar(150)
+  password    String       @db.VarChar(255)
+  rol         Rol          @default(CAMPO)
+  activo      Boolean      @default(true)
+  creadoEn    DateTime     @default(now())
+  inspecciones Inspeccion[]
+  incidentes  Incidente[]
+  zonas       ZonaMapa[]
+  notificaciones Notificacion[]
+}
+
+model Obra {
+  id           Int          @id @default(autoincrement())
+  nombre       String       @db.VarChar(150)
+  ubicacion    String?      @db.VarChar(255)
+  lat          Float?
+  lng          Float?
+  trabajadores Trabajador[]
+  inspecciones Inspeccion[]
+  incidentes   Incidente[]
+  zonas        ZonaMapa[]
+}
+
+model Trabajador {
+  id           Int          @id @default(autoincrement())
+  nombre       String       @db.VarChar(120)
+  area         String?      @db.VarChar(100)
+  codigoQr     String       @unique @db.VarChar(100)
+  activo       Boolean      @default(true)
+  obraId       Int
+  obra         Obra         @relation(fields: [obraId], references: [id])
+  inspecciones Inspeccion[]
+}
+
+model Inspeccion {
+  id            Int               @id @default(autoincrement())
+  tipo          TipoInspeccion
+  estado        EstadoReporte     @default(EN_REVISION)
+  lat           Float?
+  lng           Float?
+  observaciones String?           @db.Text
+  firma         String?           @db.LongText
+  datos         Json?
+  creadoEn      DateTime          @default(now())
+  usuarioId     Int
+  obraId        Int
+  trabajadorId  Int?
+  // Código único que manda la app para no duplicar el reporte si reintenta el envío
+  clienteId     String?           @unique @db.VarChar(64)
+  usuario       Usuario           @relation(fields: [usuarioId], references: [id])
+  obra          Obra              @relation(fields: [obraId], references: [id])
+  trabajador    Trabajador?       @relation(fields: [trabajadorId], references: [id])
+  checklist     DetalleChecklist[]
+  medicionGas   MedicionGas?
+  evidencias    Evidencia[]
+}
+
+model DetalleChecklist {
+  id           Int        @id @default(autoincrement())
+  item         String     @db.VarChar(150)
+  cumple       Boolean
+  inspeccionId Int
+  inspeccion   Inspeccion @relation(fields: [inspeccionId], references: [id], onDelete: Cascade)
+}
+
+model MedicionGas {
+  id           Int        @id @default(autoincrement())
+  h2s          Float
+  o2           Float
+  lel          Float
+  horaIngreso  DateTime
+  horaSalida   DateTime?
+  inspeccionId Int        @unique
+  inspeccion   Inspeccion @relation(fields: [inspeccionId], references: [id], onDelete: Cascade)
+}
+
+model Incidente {
+  id          Int           @id @default(autoincrement())
+  tipo        TipoIncidente
+  // Caída de personal, Golpe o corte, etc. (lista en src/validators/incidente.validator.js)
+  categoria   String?       @db.VarChar(100)
+  gravedad    Gravedad
+  descripcion String        @db.Text
+  lat         Float?
+  lng         Float?
+  estado      EstadoReporte @default(EN_REVISION)
+  fecha       DateTime      @default(now())
+  usuarioId   Int
+  obraId      Int
+  // Código único que manda la app para no duplicar el reporte si reintenta el envío
+  clienteId   String?       @unique @db.VarChar(64)
+  // Clima a la hora del incidente (Open-Meteo, ver src/lib/clima.js). null si no se pudo obtener
+  clima       Json?
+  usuario     Usuario       @relation(fields: [usuarioId], references: [id])
+  obra        Obra          @relation(fields: [obraId], references: [id])
+  evidencias  Evidencia[]
+}
+
+model Evidencia {
+  id           Int         @id @default(autoincrement())
+  url          String      @db.VarChar(500)
+  creadoEn     DateTime    @default(now())
+  inspeccionId Int?
+  incidenteId  Int?
+  inspeccion   Inspeccion? @relation(fields: [inspeccionId], references: [id], onDelete: Cascade)
+  incidente    Incidente?  @relation(fields: [incidenteId], references: [id], onDelete: Cascade)
+}
+
+// Zonas que se dibujan en el mapa como círculos: de riesgo (naranja) o seguras (verde)
+model ZonaMapa {
+  id          Int      @id @default(autoincrement())
+  nombre      String   @db.VarChar(120)
+  tipo        TipoZona
+  descripcion String?  @db.VarChar(500)
+  lat         Float
+  lng         Float
+  radio       Float    // metros
+  activo      Boolean  @default(true)
+  creadoEn    DateTime @default(now())
+  obraId      Int
+  usuarioId   Int
+  obra        Obra     @relation(fields: [obraId], references: [id])
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+}
+
+// Avisos de la campanita: cada fila es para un usuario y se marca como leída al abrirla
+model Notificacion {
+  id        Int      @id @default(autoincrement())
+  titulo    String   @db.VarChar(150)
+  mensaje   String   @db.VarChar(500)
+  // INSPECCION o INCIDENTE: a qué reporte lleva al tocarla (null = sin enlace)
+  origen    String?  @db.VarChar(20)
+  refId     Int?
+  leida     Boolean  @default(false)
+  creadoEn  DateTime @default(now())
+  usuarioId Int
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, leida])
+}

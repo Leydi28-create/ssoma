@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono EPP a color (como en el diseño SSOMA). Generado; ver presentation/epp/EppScreen.kt -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:strokeColor="#1E3A8A"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M17,4 V14 L24,21.5 M31,4 V14 L24,21.5 M24,21.5 L16,29.5 V33.5 M24,21.5 L32,29.5 V33.5 M14,29.5 H34" />
+    <path
+        android:strokeColor="#1E3A8A"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M11.5,34 H22 V36.5 C22,40.8 19.8,44 16.75,44 C13.7,44 11.5,40.8 11.5,36.5 Z" />
+    <path
+        android:strokeColor="#1E3A8A"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M26,34 H36.5 V36.5 C36.5,40.8 34.3,44 31.25,44 C28.2,44 26,40.8 26,36.5 Z" />
+    <path
+        android:fillColor="#1E3A8A"
+        android:pathData="M21,18.5 H27 V24.5 H21 Z" />
+</vector>

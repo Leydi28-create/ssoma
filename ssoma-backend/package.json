@@ -1,0 +1,35 @@
+{
+  "name": "ssoma-backend",
+  "version": "1.0.0",
+  "description": "API REST del Sistema Móvil SSOMA",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "prisma migrate deploy && node prisma/seed.js && node src/server.js",
+    "migrate": "prisma migrate dev",
+    "seed": "node prisma/seed.js",
+    "studio": "prisma studio",
+    "postinstall": "prisma generate",
+    "start:local": "node src/server.js"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.0.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "prisma": "^6.0.0"
+  },
+  "overrides": {
+    "effect": "^3.22.5",
+    "deepmerge-ts": "^8.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

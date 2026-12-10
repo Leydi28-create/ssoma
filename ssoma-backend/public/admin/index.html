@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1259D6">
+  <title>SSOMA · Panel de control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- Pantalla de ingreso -->
+  <section id="login" class="login" hidden>
+    <div class="login-portada">
+      <div class="marca marca-login">
+        <span class="marca-sello"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7.6 3 4 6.4 4 10.6V13H2v3h20v-3h-2v-2.4C20 6.4 16.4 3 12 3Zm-1 2.1V9h2V5.1c2.9.5 5 3 5 5.5V13H6v-2.4c0-2.6 2.1-5 5-5.5ZM3 18h18v2H3z"/></svg></span>
+        <span>SSOMA</span>
+      </div>
+      <p class="login-lema">Seguridad, Salud Ocupacional y Medio Ambiente en cada frente de obra.</p>
+      <ul class="login-puntos">
+        <li>Inspecciones y permisos revisados en un solo lugar</li>
+        <li>Incidentes y zonas de riesgo sobre el mapa de la obra</li>
+        <li>Reporte mensual listo para firmar</li>
+      </ul>
+    </div>
+
+    <form id="form-login" class="login-card">
+      <div class="login-cuerpo">
+        <h1 class="login-titulo">Ingresa al panel</h1>
+        <p class="login-sub">Usa tu cuenta de administrador o jefe de seguridad.</p>
+        <label>Correo<input type="email" name="email" required autocomplete="username" placeholder="nombre@empresa.com"></label>
+        <label>Contraseña<input type="password" name="password" required autocomplete="current-password"></label>
+        <p id="login-error" class="error" hidden></p>
+        <button type="submit" class="btn btn-primario btn-bloque">Iniciar sesión</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Aplicación -->
+  <div id="app" class="app" hidden>
+    <aside class="lateral" id="lateral">
+      <div class="marca">
+        <span class="marca-sello"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7.6 3 4 6.4 4 10.6V13H2v3h20v-3h-2v-2.4C20 6.4 16.4 3 12 3Zm-1 2.1V9h2V5.1c2.9.5 5 3 5 5.5V13H6v-2.4c0-2.6 2.1-5 5-5.5ZM3 18h18v2H3z"/></svg></span>
+        <span>SSOMA</span>
+      </div>
+      <nav id="menu" aria-label="Secciones">
+        <p class="menu-grupo">Operación</p>
+        <a href="#/inicio" data-ruta="inicio"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Inicio</a>
+        <a href="#/reportes" data-ruta="reportes"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 1.5V8h4.5ZM8 12v2h8v-2Zm0 4v2h8v-2Z"/></svg>Reportes</a>
+        <a href="#/incidentes" data-ruta="incidentes"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22Zm-1 7h2v6h-2Zm0 8h2v2h-2Z"/></svg>Incidentes</a>
+        <a href="#/zonas" data-ruta="zonas"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>Zonas de riesgo</a>
+        <p class="menu-grupo">Personas</p>
+        <a href="#/trabajadores" data-ruta="trabajadores"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM1 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H1Zm17 1v-1c0-1.7-.7-3.2-1.9-4.4 3.3.3 5.9 2.2 5.9 4.4v1Z"/></svg>Trabajadores</a>
+        <a href="#/usuarios" data-ruta="usuarios" data-solo-admin><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5.3 0-9 2.7-9 6v2h18v-2c0-3.3-3.7-6-9-6Z"/></svg>Usuarios</a>
+      </nav>
+      <div class="lateral-pie">
+        <span class="avatar" id="avatar">A</span>
+        <div class="lateral-usuario">
+          <strong id="usuario-nombre"></strong>
+          <small id="usuario-rol"></small>
+        </div>
+        <button class="btn-icono btn-salir" id="btn-salir" aria-label="Cerrar sesión" title="Cerrar sesión">
+          <svg viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5v-2H5V5h5Zm6.6 4.4-1.4 1.4 2.2 2.2H9v2h8.4l-2.2 2.2 1.4 1.4L21.2 12Z"/></svg>
+        </button>
+      </div>
+    </aside>
+    <div class="velo" id="velo" hidden></div>
+
+    <div class="principal">
+      <header class="barra">
+        <button class="btn-icono menu-movil" id="btn-menu" aria-label="Abrir menú">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+        </button>
+        <div class="barra-titulo">
+          <h1 id="titulo">Inicio</h1>
+          <p id="fecha-hoy" class="barra-fecha"></p>
+        </div>
+      </header>
+      <main id="vista" class="vista"></main>
+    </div>
+  </div>
+
+  <!-- Ventana modal reutilizable -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <header>
+        <h2 id="modal-titulo"></h2>
+        <button class="btn-icono" id="modal-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg></button>
+      </header>
+      <div id="modal-cuerpo" class="modal-cuerpo"></div>
+    </div>
+  </div>
+
+  <!-- Contenido que se imprime (reporte mensual y fotochecks QR) -->
+  <div id="impresion" class="impresion"></div>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

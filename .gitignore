@@ -1,0 +1,29 @@
+# ===== Secretos: NUNCA subir =====
+.env
+**/.env
+local.properties
+keystore.properties
+*.jks
+*.keystore
+
+# ===== Respaldos y copias locales =====
+respaldo-android-src-antes-diseno/
+ssoma-backend/respaldo-frontend/
+
+# ===== Dependencias y archivos generados =====
+node_modules/
+ssoma-backend/uploads/
+.gradle/
+build/
+**/build/
+*.apk
+*.aab
+.kotlin/
+
+# ===== Editores y herramientas =====
+.idea/
+*.iml
+.vscode/
+.playwright-mcp/
+.DS_Store
+Thumbs.db

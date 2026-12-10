@@ -1,0 +1,4 @@
+# Contiene la API key de Google Maps y la ruta del SDK: no versionar
+local.properties
+.gradle/
+build/
